@@ -74,9 +74,25 @@ dl{margin:0}dt{font-weight:700;margin-top:10px}dd{margin:2px 0 0;color:var(--ink
 .filt button{min-height:40px;border:2px solid var(--line);background:var(--card);border-radius:20px;padding:0 12px;font-size:14px}
 .filt button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
 a{color:var(--acc);overflow-wrap:anywhere}
-nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:9;display:grid;grid-template-columns:repeat(4,1fr);background:var(--gar);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
-nav.tabs a{color:#d9c3cf;text-decoration:none;text-align:center;font-weight:600;font-size:14px;min-height:48px;display:grid;place-items:center;border-radius:10px}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:9;display:grid;grid-template-columns:repeat(5,1fr);background:var(--gar);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs a{color:#d9c3cf;text-decoration:none;text-align:center;font-weight:600;font-size:13px;min-height:48px;display:grid;place-items:center;border-radius:10px}
 nav.tabs a[aria-current=page]{background:var(--hon);color:#2a1626}
+.post{display:grid;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.pb{min-height:44px;border-radius:10px;border:2px solid var(--ink);background:transparent;font-weight:700}
+.pb.on{background:#1f7a4d;border-color:#1f7a4d;color:#fff}
+.lk{display:flex;gap:6px}.lk input{flex:1;min-height:44px;font:16px Inter,sans-serif;padding:0 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.lk button{min-height:44px;padding:0 14px;border:0;border-radius:10px;background:var(--hon);color:#2a1626;font-weight:700}
+.st{font-size:13px;color:var(--mut);min-height:1em}.st.err{color:var(--acc)}
+.c.done{box-shadow:inset 4px 0 0 #1f7a4d,0 6px 18px -12px #2a162655}
+.row{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.bar{height:12px;background:var(--hon2);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:#1f7a4d}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;font-size:14px}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.big div{background:var(--card);border-radius:12px;padding:10px 12px}.big b{display:block;font:800 clamp(24px,7vw,34px)/1.1 Archivo,sans-serif}.big span{font-size:13px;color:var(--mut)}
+table.dt{width:100%;border-collapse:collapse;font-size:14px}table.dt th,table.dt td{padding:6px 4px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}table.dt th:first-child,table.dt td:first-child{text-align:left}
+td.full{color:#1f7a4d;font-weight:700}td.low{color:var(--acc)}
+.ls{list-style:none;margin:0;padding:0}.ls li{padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.rl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;font-size:13px;color:var(--mut)}.rl button{min-height:40px;border:2px solid var(--line);background:var(--card);border-radius:20px;padding:0 12px}
 .empty{padding:30px 0;text-align:center;color:var(--mut)}
 @media(min-width:900px){nav.tabs{position:sticky;top:0;bottom:auto;max-width:760px;margin:0 auto;border-radius:0 0 14px 14px}.dates{top:60px}body{padding-bottom:20px}}
 @media(prefers-reduced-motion:no-preference){.view.on{animation:f .25s ease}@keyframes f{from{opacity:0;transform:translateY(6px)}}}
@@ -89,22 +105,27 @@ nav.tabs a[aria-current=page]{background:var(--hon);color:#2a1626}
   <div class="chips" id="who" role="group" aria-label="Pilih nama kreator"></div>
 </header>
 <nav class="tabs" aria-label="Menu">
-  <a href="#jadwal" data-v="jadwal">Jadwal</a><a href="#live" data-v="live">Live</a><a href="#ide" data-v="ide">Bank Ide</a><a href="#panduan" data-v="panduan">Panduan</a>
+  <a href="#jadwal" data-v="jadwal">Jadwal</a><a href="#live" data-v="live">Live</a><a href="#rekap" data-v="rekap">Rekap</a><a href="#ide" data-v="ide">Ide</a><a href="#panduan" data-v="panduan">Panduan</a>
 </nav>
 <div class="dates" id="dates" aria-label="Pilih tanggal"></div>
 <main>
   <section class="view" id="v-jadwal"><p class="empty" id="load">Memuat jadwal…</p></section>
   <section class="view" id="v-live"></section>
+  <section class="view" id="v-rekap"></section>
   <section class="view" id="v-ide"></section>
   <section class="view" id="v-panduan"></section>
 </main>
+<script src="config.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const PC=['#2a1626','#c27c0e','#8a6d1d','#6b3fa0','#4a2a44','#b0413e'];
 const MON={Des:11,Jan:0};
-let D,who='',day=0,prod=-1;
+let D,who='',day=0,prod=-1,per='';
+const API=(window.BL_API||'').trim();let ST={},stAt='',stErr=false;
+const sid=(d,v)=>d.t+'|'+D.T[v[0]]+'|'+D.C[v[1]];
+const past=(d,v)=>{const[h,m]=D.T[v[0]].split('.');const x=dt(d.t);x.setHours(+h,+m);return nowWIB()>x};
 try{who=localStorage.getItem('bl-who')||''}catch(e){}
 const dt=s=>{const[a,b,c]=s.split(' ');return new Date(+c,MON[b],+a)};
 const nowWIB=()=>new Date(Date.now()+(7*60+new Date().getTimezoneOffset())*60000);
@@ -119,12 +140,12 @@ function renderDates(){
   $('#dates').innerHTML=D.days.map((d,i)=>{const[a,b]=d.t.split(' ');return `<button class="d${i===ti?' tdy':''}" data-i="${i}" aria-pressed="${i===day}" aria-label="${esc(d.h+' '+d.t)}"><small>${esc(d.h.slice(0,3))}</small><strong>${esc(a)}</strong><small>${esc(b)}</small></button>`}).join('');
   const b=$('#dates').children[day];b&&b.scrollIntoView({inline:'center',block:'nearest'});
 }
-function card(v,showWho){
-  const[t,c,p,fmt,idea,hook,cta,set]=v;
-  return `<article class="c"><div class="ch"><span class="pr" style="background:${PC[p]}">${esc(D.P[p])}</span><span class="fm">${esc(fmt)}</span>${showWho?`<span class="who">${esc(D.C[c])}</span>`:''}</div>
+function card(d,v,showWho){
+  const[t,c,p,fmt,idea,hook,cta,set]=v,id=sid(d,v),st=ST[id]||{};
+  return `<article class="c${st.done?' done':''}"><div class="ch"><span class="pr" style="background:${PC[p]}">${esc(D.P[p])}</span><span class="fm">${esc(fmt)}</span>${showWho?`<span class="who">${esc(D.C[c])}</span>`:''}</div>
   <p class="idea">${esc(idea)}</p><p class="hook">${esc(hook)}</p>
   <div class="meta"><span>Ajakan: <b>${esc(cta)}</b></span><span>Lokasi: <b>${esc(set)}</b></span></div>
-  <button class="cp" data-cp="${esc(hook.replace(/^\(.*?\)\s*/,'').replace(/^"|"$/g,''))}">Salin hook</button></article>`;
+  <button class="cp" data-cp="${esc(hook.replace(/^\(.*?\)\s*/,'').replace(/^"|"$/g,''))}">Salin hook</button>${API?`<div class="post" data-id="${esc(id)}" data-pr="${esc(D.P[p])}"><button class="pb${st.done?' on':''}">${st.done?'✓ Sudah posting':'Tandai sudah posting'}</button><div class="lk"><input type="url" inputmode="url" placeholder="Tempel link video TikTok" aria-label="Link video" value="${esc(st.link||'')}"><button class="sv">Simpan</button></div><span class="st"></span></div>`:''}</article>`;
 }
 function renderDay(){
   const d=D.days[day],ci=who?D.C.indexOf(who):-1,ti=todayIdx(),ns=day===ti?nextSlot():-1;
@@ -134,7 +155,7 @@ function renderDay(){
   if(ti<0&&day===0&&Date.now()<dt(D.days[0].t).getTime())h+=`<p class="note">Jadwal mulai Senin, 7 Des 2026. Ini contoh hari pertama.</p>`;
   if(d.e)h+=`<div class="ev">${esc(d.e)}</div>`;
   h+=D.T.map((t,si)=>{const vs=vids.filter(v=>v[0]===si);if(!vs.length)return'';
-    return `<div class="slot${si===ns?' next':''}"><div class="tm">${esc(t)}${si===ns?'<small>berikutnya</small>':''}</div><div class="cards">${vs.map(v=>card(v,ci<0)).join('')}</div></div>`}).join('');
+    return `<div class="slot${si===ns?' next':''}"><div class="tm">${esc(t)}${si===ns?'<small>berikutnya</small>':''}</div><div class="cards">${vs.map(v=>card(d,v,ci<0)).join('')}</div></div>`}).join('');
   h+=lives.map(l=>`<div class="live"><h3>Live 20.00–21.00 · ${esc(D.C[l[0]])}</h3><p><b>${esc(l[1])}</b></p><p>Pembuka: ${esc(l[2])}</p><p>Ajakan: ${esc(l[3])} · ${esc(l[4])}</p></div>`).join('');
   $('#v-jadwal').innerHTML=h;
 }
@@ -161,18 +182,68 @@ function renderPanduan(){
    `<div class="sec"><h3>Tren &amp; riset</h3><dl>${D.tren.slice(1).map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[2])}<br><small style="color:var(--mut)">${esc(r[1])}</small>${String(r[3]||'').split(';').map(u=>u.trim()).filter(u=>u.startsWith('https://')).map(u=>`<br><a href="${esc(u)}" target="_blank" rel="noopener">${esc(new URL(u).hostname)}</a>`).join('')}</dd>`).join('')}</dl></div>`;
 }
 function show(){
-  let v=location.hash.slice(1);if(!['jadwal','live','ide','panduan'].includes(v))v='jadwal';
+  let v=location.hash.slice(1);if(!['jadwal','live','rekap','ide','panduan'].includes(v))v='jadwal';
   document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
   document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   $('#dates').style.display=v==='jadwal'?'':'none';
 }
-function all(){renderWho();renderDates();renderDay();renderLive();renderIde();renderPanduan()}
-$('#who').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;who=b.dataset.n;try{localStorage.setItem('bl-who',who)}catch(x){}renderWho();renderDay();renderLive()});
+function all(){renderWho();renderDates();renderDay();renderLive();renderRekap();renderIde();renderPanduan()}
+function periods(){const ti=todayIdx();const o=[];if(ti>=0)o.push(['hari','Hari ini',[ti]]);
+  for(let w=1;w<=4;w++)o.push(['m'+w,'Minggu '+w,D.days.map((d,i)=>d.w==w?i:-1).filter(i=>i>=0)]);
+  o.push(['semua','Semua',D.days.map((d,i)=>i)]);return o}
+function renderRekap(){
+  const el=$('#v-rekap');
+  if(!API){el.innerHTML='<div class="dh"><h2>Rekap posting</h2></div><div class="sec"><p>Rekap aktif setelah Google Sheet tersambung. Ikuti langkah pemasangan dari admin.</p></div>';return}
+  const ps=periods();if(!ps.find(p=>p[0]===per))per=ps[0][0];const P=ps.find(p=>p[0]===per),idx=P[2];
+  const ci=who?D.C.indexOf(who):-1;
+  const all=[];for(const i of idx){const d=D.days[i];for(const v of d.v)if(ci<0||v[1]===ci)all.push({d,i,v,id:sid(d,v),s:ST[sid(d,v)]||{}})}
+  const done=all.filter(x=>x.s.done),due=all.filter(x=>past(x.d,x.v)),miss=due.filter(x=>!x.s.done);
+  const pc=(a,b)=>b?Math.round(a/b*100):0;
+  const grp=(key,names)=>names.map((n,k)=>{const a=all.filter(x=>x.v[key]===k);if(!a.length)return'';const dn=a.filter(x=>x.s.done).length,du=a.filter(x=>past(x.d,x.v)).length;
+    return `<div class="row"><span>${esc(n.replace(' Balaasyiq',''))}</span><div class="bar" title="${dn} dari ${a.length}"><i style="width:${pc(dn,a.length)}%"></i></div><span class="num">${dn}/${a.length}${du-dn>0?` · <span style="color:var(--acc)">${du-dn} lewat</span>`:''}</span></div>`}).join('');
+  let h=`<div class="dh"><h2>Rekap posting</h2><span>${esc(who||'Semua kreator')}</span></div>
+  <div class="filt">${ps.map(p=>`<button data-per="${p[0]}" aria-pressed="${p[0]===per}">${p[1]}</button>`).join('')}</div>
+  <div class="rl"><span>${stErr?'<span style="color:var(--acc)">Gagal mengambil data terbaru.</span>':stAt?'Data diambil '+esc(stAt):'Memuat data…'}</span><button id="rf">Muat ulang</button></div>
+  <div class="big"><div><b>${done.length}</b><span>sudah posting dari ${all.length}</span></div><div><b>${due.length?pc(due.length-miss.length,due.length)+'%':'–'}</b><span>dari jadwal yang sudah lewat jamnya</span></div><div><b style="color:var(--acc)">${miss.length}</b><span>terlewat / belum ditandai</span></div></div>`;
+  if(ci<0)h+=`<div class="sec"><h3>Per kreator</h3>${grp(1,D.C)}</div>`;
+  h+=`<div class="sec"><h3>Per produk</h3>${grp(2,D.P)}</div>`;
+  if(idx.length>1){const cs=ci<0?D.C.map((n,k)=>k):[ci];
+    h+=`<div class="sec"><h3>Per hari</h3><div class="scroll"><table class="dt"><tr><th>Tanggal</th>${cs.map(k=>`<th>${esc(D.C[k].replace('Pak ',''))}</th>`).join('')}</tr>${idx.map(i=>{const d=D.days[i];return `<tr><td>${esc(d.h.slice(0,3))} ${esc(d.t.replace(/ 20\d\d$/,''))}</td>${cs.map(k=>{const a=all.filter(x=>x.i===i&&x.v[1]===k),n=a.filter(x=>x.s.done).length,du=a.filter(x=>past(x.d,x.v)).length;return `<td class="${n===a.length?'full':du>n?'low':''}">${n}/${a.length}</td>`}).join('')}</tr>`}).join('')}</table></div></div>`}
+  h+=`<div class="sec"><h3>Belum ditandai (jam sudah lewat)</h3>${miss.length?`<ul class="ls">${miss.slice(-40).reverse().map(x=>`<li>${esc(x.d.t)} · ${esc(D.T[x.v[0]])} · <b>${esc(D.C[x.v[1]])}</b> · ${esc(D.P[x.v[2]])}</li>`).join('')}</ul>${miss.length>40?`<p class="note">Menampilkan 40 terbaru dari ${miss.length}.</p>`:''}`:'<p class="note">Tidak ada. Semua jadwal yang sudah lewat sudah ditandai.</p>'}</div>`;
+  const lk=done.filter(x=>/^https:\/\//.test(x.s.link||''));
+  h+=`<div class="sec"><h3>Link video (${lk.length})</h3>${lk.length?`<ul class="ls">${lk.slice(-60).reverse().map(x=>`<li>${esc(x.d.t)} · ${esc(D.T[x.v[0]])} · <b>${esc(D.C[x.v[1]])}</b> · ${esc(D.P[x.v[2]])}<br><a href="${esc(x.s.link)}" target="_blank" rel="noopener">${esc(x.s.link)}</a></li>`).join('')}</ul>`:'<p class="note">Belum ada link video.</p>'}${done.length>lk.length?`<p class="note">${done.length-lk.length} video ditandai tanpa link.</p>`:''}</div>`;
+  el.innerHTML=h;
+}
+async function loadST(){
+  if(!API)return;
+  try{const j=await fetch(API+(API.includes('?')?'&':'?')+'t='+Date.now()).then(r=>r.json());if(!j.ok)throw 0;
+    const m={};for(const r of j.rows)m[r.id]={done:r.done,link:r.link};ST=m;stErr=false;const n=nowWIB();stAt=String(n.getHours()).padStart(2,'0')+'.'+String(n.getMinutes()).padStart(2,'0')+' WIB';
+  }catch(e){stErr=true}
+  const a=document.activeElement;if(!(a&&a.closest&&a.closest('.post')))renderDay();renderRekap();
+}
+async function save(box,done,link){
+  const id=box.dataset.id,st=box.querySelector('.st'),pb=box.querySelector('.pb');
+  if(link&&!/^https:\/\//.test(link)){st.textContent='Link harus diawali https://';st.className='st err';return}
+  const prev=ST[id];ST[id]={done,link};
+  pb.classList.toggle('on',done);pb.textContent=done?'✓ Sudah posting':'Tandai sudah posting';box.closest('.c').classList.toggle('done',done);
+  st.textContent='Menyimpan…';st.className='st';
+  try{const j=await fetch(API,{method:'POST',body:JSON.stringify({id,done,link,produk:box.dataset.pr})}).then(r=>r.json());if(!j.ok)throw 0;
+    st.textContent='Tersimpan '+(j.at||'').slice(11)+' WIB';renderRekap();
+  }catch(e){ST[id]=prev;pb.classList.toggle('on',!!prev?.done);pb.textContent=prev?.done?'✓ Sudah posting':'Tandai sudah posting';box.closest('.c').classList.toggle('done',!!prev?.done);st.textContent='Gagal menyimpan. Cek sinyal lalu coba lagi.';st.className='st err'}
+}
+$('#v-jadwal').addEventListener('click',e=>{const box=e.target.closest('.post');if(!box)return;const inp=box.querySelector('input');
+  if(e.target.closest('.pb'))save(box,!(ST[box.dataset.id]||{}).done,inp.value.trim());
+  else if(e.target.closest('.sv'))save(box,true,inp.value.trim());});
+$('#v-jadwal').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.lk input')){const box=e.target.closest('.post');save(box,true,e.target.value.trim())}});
+$('#v-rekap').addEventListener('click',e=>{const b=e.target.closest('[data-per]');if(b){per=b.dataset.per;renderRekap()}if(e.target.closest('#rf'))loadST()});
+setInterval(()=>{if(document.visibilityState==='visible')loadST()},90000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadST()});
+$('#who').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;who=b.dataset.n;try{localStorage.setItem('bl-who',who)}catch(x){}renderWho();renderDay();renderLive();renderRekap()});
 $('#dates').addEventListener('click',e=>{const b=e.target.closest('.d');if(!b)return;day=+b.dataset.i;renderDates();renderDay();window.scrollTo({top:0})});
 $('#v-ide').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;prod=+b.dataset.p;renderIde()});
 document.addEventListener('click',async e=>{const b=e.target.closest('.cp');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.cp);b.textContent='Tersalin'}catch(x){b.textContent='Gagal menyalin'}setTimeout(()=>b.textContent='Salin hook',1500)});
 window.addEventListener('hashchange',show);
-fetch('data.json').then(r=>r.json()).then(j=>{D=j;if(who&&!D.C.includes(who))who='';const t=todayIdx();day=t<0?0:t;all();show()}).catch(()=>{$('#load').textContent='Jadwal gagal dimuat. Coba muat ulang halaman.'});
+fetch('data.json').then(r=>r.json()).then(j=>{D=j;if(who&&!D.C.includes(who))who='';const t=todayIdx();day=t<0?0:t;all();show();loadST()}).catch(()=>{$('#load').textContent='Jadwal gagal dimuat. Coba muat ulang halaman.'});
 show();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
