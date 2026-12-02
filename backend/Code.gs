@@ -1,13 +1,14 @@
 /**
  * Backend checklist Jadwal Konten Balaasyiq.
- * Tempel di Google Sheet: Ekstensi > Apps Script, lalu Deploy sebagai Web App
+ * Isi SS_ID dengan ID Google Sheet (bagian URL di antara /d/ dan /edit), lalu Deploy sebagai Web App
  * (Jalankan sebagai: Saya, Yang memiliki akses: Siapa saja).
  */
+const SS_ID = '1i6HgrRhuXU-5XhoPWnz1ipae6QNVUkNAzfQTDJXiKmU';
 const SHEET = 'Status';
 const HEAD = ['ID', 'Tanggal', 'Jam', 'Kreator', 'Produk', 'Sudah Posting', 'Link Video', 'Diperbarui'];
 
 function sheet_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = SpreadsheetApp.openById(SS_ID);
   let s = ss.getSheetByName(SHEET);
   if (!s) {
     s = ss.insertSheet(SHEET);
