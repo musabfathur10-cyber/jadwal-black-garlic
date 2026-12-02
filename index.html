@@ -2,8 +2,16 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Jadwal Konten Balaasyiq</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2a1626">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Jadwal Balaasyiq">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -22,14 +30,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-
 h1,h2,h3,.tm{font-family:Archivo,system-ui,sans-serif}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.top{background:var(--gar);color:#f7ead6;padding:18px max(4vw,16px) 14px}
+.top{background:var(--gar);color:#f7ead6;padding:calc(18px + env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) 14px max(4vw,16px,env(safe-area-inset-left))}
 .top h1{margin:0;font-size:clamp(26px,6vw,40px);line-height:1.05;font-weight:800;text-wrap:balance}
 .top h1 b{color:var(--hon)}
 .top p{margin:4px 0 12px;color:#d9c3cf;font-size:14px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
 .chip{flex:none;min-height:44px;padding:0 16px;border-radius:22px;border:2px solid #5a3f53;background:transparent;color:#f7ead6;font-weight:600}
 .chip[aria-pressed=true]{background:var(--hon);border-color:var(--hon);color:#2a1626}
-.dates{position:sticky;top:0;z-index:5;background:var(--hon);display:flex;gap:6px;overflow-x:auto;padding:10px max(4vw,16px);scroll-snap-type:x proximity;scrollbar-width:thin}
+.dates{position:sticky;top:env(safe-area-inset-top,0);z-index:5;background:var(--hon);display:flex;gap:6px;overflow-x:auto;padding:10px max(4vw,16px);scroll-snap-type:x proximity;scrollbar-width:thin}
 .d{flex:none;width:58px;min-height:62px;border:0;border-radius:12px;background:#ffffff80;color:#2a1626;scroll-snap-align:center;line-height:1.15;padding:6px 0}
 .d small{display:block;font-size:12px;opacity:.75}.d strong{font:800 20px Archivo,sans-serif}
 .d[aria-pressed=true]{background:#2a1626;color:#fde7a6}
@@ -149,6 +157,7 @@ function renderPanduan(){
   const head=D.pand.slice(1,3).map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('');
   $('#v-panduan').innerHTML=`<div class="dh"><h2>Panduan kreator</h2></div><div class="sec"><dl>${head}</dl></div>`+
    secs.map(s=>`<div class="sec${/KLAIM/.test(s.t)?' warn':''}"><h3>${esc(nm[s.t]||s.t)}</h3><dl>${s.i.filter(r=>r[0]!=='Cara pakai').map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl></div>`).join('')+
+   `<div class="sec"><h3>Pasang sebagai aplikasi di HP</h3><dl><dt>Android (Chrome)</dt><dd>Buka link ini di Chrome, ketuk menu titik tiga di kanan atas, pilih <b>Tambahkan ke layar utama</b> atau <b>Instal aplikasi</b>, lalu ketuk <b>Instal</b>.</dd><dt>iPhone (Safari)</dt><dd>Buka link ini di Safari, ketuk tombol <b>Bagikan</b> (kotak dengan panah ke atas), pilih <b>Tambahkan ke Layar Utama</b>, lalu ketuk <b>Tambah</b>.</dd><dt>Setelah terpasang</dt><dd>Buka dari ikon "Jadwal Balaasyiq" di layar HP. Jadwal tetap bisa dibuka walau sinyal hilang, asal sudah pernah dibuka sekali saat online.</dd></dl></div>`+
    `<div class="sec"><h3>Tren &amp; riset</h3><dl>${D.tren.slice(1).map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[2])}<br><small style="color:var(--mut)">${esc(r[1])}</small>${String(r[3]||'').split(';').map(u=>u.trim()).filter(u=>u.startsWith('https://')).map(u=>`<br><a href="${esc(u)}" target="_blank" rel="noopener">${esc(new URL(u).hostname)}</a>`).join('')}</dd>`).join('')}</dl></div>`;
 }
 function show(){
@@ -165,6 +174,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('.cp');if(!
 window.addEventListener('hashchange',show);
 fetch('data.json').then(r=>r.json()).then(j=>{D=j;if(who&&!D.C.includes(who))who='';const t=todayIdx();day=t<0?0:t;all();show()}).catch(()=>{$('#load').textContent='Jadwal gagal dimuat. Coba muat ulang halaman.'});
 show();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
 </body>
