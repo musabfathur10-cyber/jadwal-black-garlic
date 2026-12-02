@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jadwal Konten Balaasyiq</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical, warm, a daily work card for creators on their phone
+   IDEA: a honey-jar label / call sheet: one big time per row, today's shots listed under it
+   PICTURE: the day's schedule itself, big hanging times, product colour chips
+   COLOUR and TYPE: honey gold ground, black-garlic aubergine ink, one leaf accent; Archivo 800 + Inter
+   LAYOUT: one column, sticky name and date pickers, bottom tab bar on phones */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff8e8,#1a1118);--card:light-dark(#ffffff,#271a25);--ink:light-dark(#2a1626,#f7ead6);
+--mut:light-dark(#6f5a66,#c2aebb);--hon:light-dark(#f2b632,#e9a920);--hon2:light-dark(#fde7a6,#4a3417);
+--gar:light-dark(#2a1626,#120a10);--acc:#c2185b;--line:light-dark(#efdcb5,#3d2a39)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:80px}
+h1,h2,h3,.tm{font-family:Archivo,system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.top{background:var(--gar);color:#f7ead6;padding:18px max(4vw,16px) 14px}
+.top h1{margin:0;font-size:clamp(26px,6vw,40px);line-height:1.05;font-weight:800;text-wrap:balance}
+.top h1 b{color:var(--hon)}
+.top p{margin:4px 0 12px;color:#d9c3cf;font-size:14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chip{flex:none;min-height:44px;padding:0 16px;border-radius:22px;border:2px solid #5a3f53;background:transparent;color:#f7ead6;font-weight:600}
+.chip[aria-pressed=true]{background:var(--hon);border-color:var(--hon);color:#2a1626}
+.dates{position:sticky;top:0;z-index:5;background:var(--hon);display:flex;gap:6px;overflow-x:auto;padding:10px max(4vw,16px);scroll-snap-type:x proximity;scrollbar-width:thin}
+.d{flex:none;width:58px;min-height:62px;border:0;border-radius:12px;background:#ffffff80;color:#2a1626;scroll-snap-align:center;line-height:1.15;padding:6px 0}
+.d small{display:block;font-size:12px;opacity:.75}.d strong{font:800 20px Archivo,sans-serif}
+.d[aria-pressed=true]{background:#2a1626;color:#fde7a6}
+.d.tdy{box-shadow:inset 0 0 0 2px #2a1626}
+main{max-width:760px;margin:0 auto;padding:16px max(4vw,16px)}
+.view{display:none}.view.on{display:block}
+.dh{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin:4px 0 12px}
+.dh h2{margin:0;font-size:clamp(24px,5vw,32px);line-height:1.1}
+.dh span{color:var(--mut);font-size:14px}
+.ev{background:var(--hon2);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-weight:600}
+.note{color:var(--mut);font-size:14px;margin:0 0 12px}
+.slot{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;padding:14px 0;border-top:2px solid var(--line)}
+.tm{font-size:24px;font-weight:800;line-height:1;white-space:nowrap;padding-top:6px}
+.tm small{display:block;font:500 12px Inter,sans-serif;color:var(--mut);margin-top:4px}
+.slot.next .tm{color:var(--acc)}
+.cards{display:grid;gap:10px}
+.c{background:var(--card);border-radius:14px;padding:12px 14px;box-shadow:0 1px 0 var(--line),0 6px 18px -12px #2a162655}
+.ch{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+.pr{font-weight:700;font-size:13px;padding:3px 10px;border-radius:20px;color:#fff}
+.fm{font-size:13px;color:var(--mut)}.who{font-weight:700;font-size:13px;margin-left:auto}
+.idea{font-weight:600;margin:0 0 6px}
+.hook{margin:0 0 8px;padding:8px 10px;border-left:4px solid var(--hon);background:var(--hon2);border-radius:0 8px 8px 0;font-size:15px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mut)}
+.meta b{color:var(--ink);font-weight:600}
+.cp{border:1px solid var(--line);background:transparent;border-radius:8px;min-height:36px;padding:0 10px;font-size:13px;margin-top:8px}
+.live{background:var(--gar);color:#f7ead6;border-radius:14px;padding:14px;margin:10px 0}
+.live h3{margin:0 0 4px;color:var(--hon);font-size:18px}
+.live p{margin:2px 0;font-size:15px}
+.sec{background:var(--card);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.sec h3{margin:0 0 8px;font-size:20px}
+dl{margin:0}dt{font-weight:700;margin-top:10px}dd{margin:2px 0 0;color:var(--ink)}
+.warn{border:2px solid var(--acc)}
+.filt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.filt button{min-height:40px;border:2px solid var(--line);background:var(--card);border-radius:20px;padding:0 12px;font-size:14px}
+.filt button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+a{color:var(--acc);overflow-wrap:anywhere}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:9;display:grid;grid-template-columns:repeat(4,1fr);background:var(--gar);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs a{color:#d9c3cf;text-decoration:none;text-align:center;font-weight:600;font-size:14px;min-height:48px;display:grid;place-items:center;border-radius:10px}
+nav.tabs a[aria-current=page]{background:var(--hon);color:#2a1626}
+.empty{padding:30px 0;text-align:center;color:var(--mut)}
+@media(min-width:900px){nav.tabs{position:sticky;top:0;bottom:auto;max-width:760px;margin:0 auto;border-radius:0 0 14px 14px}.dates{top:60px}body{padding-bottom:20px}}
+@media(prefers-reduced-motion:no-preference){.view.on{animation:f .25s ease}@keyframes f{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Jadwal Konten <b>Balaasyiq</b></h1>
+  <p>TikTok, 7 Des 2026 – 3 Jan 2027 · 6 video per hari · semua jam WIB</p>
+  <div class="chips" id="who" role="group" aria-label="Pilih nama kreator"></div>
+</header>
+<nav class="tabs" aria-label="Menu">
+  <a href="#jadwal" data-v="jadwal">Jadwal</a><a href="#live" data-v="live">Live</a><a href="#ide" data-v="ide">Bank Ide</a><a href="#panduan" data-v="panduan">Panduan</a>
+</nav>
+<div class="dates" id="dates" aria-label="Pilih tanggal"></div>
+<main>
+  <section class="view" id="v-jadwal"><p class="empty" id="load">Memuat jadwal…</p></section>
+  <section class="view" id="v-live"></section>
+  <section class="view" id="v-ide"></section>
+  <section class="view" id="v-panduan"></section>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const PC=['#2a1626','#c27c0e','#8a6d1d','#6b3fa0','#4a2a44','#b0413e'];
+const MON={Des:11,Jan:0};
+let D,who='',day=0,prod=-1;
+try{who=localStorage.getItem('bl-who')||''}catch(e){}
+const dt=s=>{const[a,b,c]=s.split(' ');return new Date(+c,MON[b],+a)};
+const nowWIB=()=>new Date(Date.now()+(7*60+new Date().getTimezoneOffset())*60000);
+function todayIdx(){const n=nowWIB();const k=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime();return D.days.findIndex(d=>dt(d.t).getTime()===k)}
+function nextSlot(){const n=nowWIB(),m=n.getHours()*60+n.getMinutes();return D.T.findIndex(t=>{const[h,mm]=t.split('.');return +h*60+ +mm>=m-30})}
+function renderWho(){
+  const names=['',...D.C];
+  $('#who').innerHTML=names.map(n=>`<button class="chip" data-n="${esc(n)}" aria-pressed="${n===who}">${n?esc(n):'Semua kreator'}</button>`).join('');
+}
+function renderDates(){
+  const ti=todayIdx();
+  $('#dates').innerHTML=D.days.map((d,i)=>{const[a,b]=d.t.split(' ');return `<button class="d${i===ti?' tdy':''}" data-i="${i}" aria-pressed="${i===day}" aria-label="${esc(d.h+' '+d.t)}"><small>${esc(d.h.slice(0,3))}</small><strong>${esc(a)}</strong><small>${esc(b)}</small></button>`}).join('');
+  const b=$('#dates').children[day];b&&b.scrollIntoView({inline:'center',block:'nearest'});
+}
+function card(v,showWho){
+  const[t,c,p,fmt,idea,hook,cta,set]=v;
+  return `<article class="c"><div class="ch"><span class="pr" style="background:${PC[p]}">${esc(D.P[p])}</span><span class="fm">${esc(fmt)}</span>${showWho?`<span class="who">${esc(D.C[c])}</span>`:''}</div>
+  <p class="idea">${esc(idea)}</p><p class="hook">${esc(hook)}</p>
+  <div class="meta"><span>Ajakan: <b>${esc(cta)}</b></span><span>Lokasi: <b>${esc(set)}</b></span></div>
+  <button class="cp" data-cp="${esc(hook.replace(/^\(.*?\)\s*/,'').replace(/^"|"$/g,''))}">Salin hook</button></article>`;
+}
+function renderDay(){
+  const d=D.days[day],ci=who?D.C.indexOf(who):-1,ti=todayIdx(),ns=day===ti?nextSlot():-1;
+  const vids=d.v.filter(v=>ci<0||v[1]===ci);
+  const lives=d.l.filter(l=>ci<0||l[0]===ci);
+  let h=`<div class="dh"><h2>${esc(d.h)}, ${esc(d.t)}</h2><span>Minggu ke-${esc(d.w)}${day===ti?' · hari ini':''} · ${vids.length} video</span></div>`;
+  if(ti<0&&day===0&&Date.now()<dt(D.days[0].t).getTime())h+=`<p class="note">Jadwal mulai Senin, 7 Des 2026. Ini contoh hari pertama.</p>`;
+  if(d.e)h+=`<div class="ev">${esc(d.e)}</div>`;
+  h+=D.T.map((t,si)=>{const vs=vids.filter(v=>v[0]===si);if(!vs.length)return'';
+    return `<div class="slot${si===ns?' next':''}"><div class="tm">${esc(t)}${si===ns?'<small>berikutnya</small>':''}</div><div class="cards">${vs.map(v=>card(v,ci<0)).join('')}</div></div>`}).join('');
+  h+=lives.map(l=>`<div class="live"><h3>Live 20.00–21.00 · ${esc(D.C[l[0]])}</h3><p><b>${esc(l[1])}</b></p><p>Pembuka: ${esc(l[2])}</p><p>Ajakan: ${esc(l[3])} · ${esc(l[4])}</p></div>`).join('');
+  $('#v-jadwal').innerHTML=h;
+}
+function renderLive(){
+  const r=D.live.slice(1);
+  $('#v-live').innerHTML=`<div class="dh"><h2>Jadwal live mingguan</h2><span>1x per minggu per kreator</span></div>`+
+   r.map(x=>`<div class="live"${who&&x[0]!==who?' style="opacity:.55"':''}><h3>${esc(x[0])} · ${esc(x[1])} ${esc(x[2])}</h3><p><b>${esc(x[3])}</b></p><p>${esc(x[4])}</p></div>`).join('');
+}
+function renderIde(){
+  const r=D.bank.slice(1).filter(x=>prod<0||x[0]===D.P[prod]);
+  $('#v-ide').innerHTML=`<div class="dh"><h2>Bank ide &amp; hook</h2><span>${r.length} ide cadangan</span></div>
+  <div class="filt">${['Semua',...D.P].map((p,i)=>`<button data-p="${i-1}" aria-pressed="${i-1===prod}">${esc(p.replace(' Balaasyiq',''))}</button>`).join('')}</div>`+
+  r.map(x=>`<article class="c" style="margin-bottom:10px"><div class="ch"><span class="pr" style="background:${PC[D.P.indexOf(x[0])]||'#555'}">${esc(x[0])}</span><span class="fm">${esc(x[1])}</span></div><p class="idea">${esc(x[2])}</p><p class="hook">${esc(x[3])}</p><div class="meta"><span>Ajakan: <b>${esc(x[4])}</b></span></div></article>`).join('');
+}
+function renderPanduan(){
+  const secs=[];let cur=null;
+  for(const r of D.pand){if(r[1]==null||r[1]===''){cur={t:r[0],i:[]};secs.push(cur)}else if(cur)cur.i.push(r)}
+  secs.shift();
+  const nm={'ATURAN DASAR (bisa diubah)':'Aturan dasar','KREATOR':'Gaya tiap kreator','BATASAN KLAIM KESEHATAN (PENTING)':'Batasan klaim kesehatan (penting)'};
+  const head=D.pand.slice(1,3).map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('');
+  $('#v-panduan').innerHTML=`<div class="dh"><h2>Panduan kreator</h2></div><div class="sec"><dl>${head}</dl></div>`+
+   secs.map(s=>`<div class="sec${/KLAIM/.test(s.t)?' warn':''}"><h3>${esc(nm[s.t]||s.t)}</h3><dl>${s.i.filter(r=>r[0]!=='Cara pakai').map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl></div>`).join('')+
+   `<div class="sec"><h3>Tren &amp; riset</h3><dl>${D.tren.slice(1).map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[2])}<br><small style="color:var(--mut)">${esc(r[1])}</small>${String(r[3]||'').split(';').map(u=>u.trim()).filter(u=>u.startsWith('https://')).map(u=>`<br><a href="${esc(u)}" target="_blank" rel="noopener">${esc(new URL(u).hostname)}</a>`).join('')}</dd>`).join('')}</dl></div>`;
+}
+function show(){
+  let v=location.hash.slice(1);if(!['jadwal','live','ide','panduan'].includes(v))v='jadwal';
+  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
+  document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  $('#dates').style.display=v==='jadwal'?'':'none';
+}
+function all(){renderWho();renderDates();renderDay();renderLive();renderIde();renderPanduan()}
+$('#who').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;who=b.dataset.n;try{localStorage.setItem('bl-who',who)}catch(x){}renderWho();renderDay();renderLive()});
+$('#dates').addEventListener('click',e=>{const b=e.target.closest('.d');if(!b)return;day=+b.dataset.i;renderDates();renderDay();window.scrollTo({top:0})});
+$('#v-ide').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;prod=+b.dataset.p;renderIde()});
+document.addEventListener('click',async e=>{const b=e.target.closest('.cp');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.cp);b.textContent='Tersalin'}catch(x){b.textContent='Gagal menyalin'}setTimeout(()=>b.textContent='Salin hook',1500)});
+window.addEventListener('hashchange',show);
+fetch('data.json').then(r=>r.json()).then(j=>{D=j;if(who&&!D.C.includes(who))who='';const t=todayIdx();day=t<0?0:t;all();show()}).catch(()=>{$('#load').textContent='Jadwal gagal dimuat. Coba muat ulang halaman.'});
+show();
+}
+</script>
+</body>
+</html>
